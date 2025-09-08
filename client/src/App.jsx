@@ -1,13 +1,13 @@
 import React from "react";
 import {Route, Routes} from "react-router-dom";
-import Home from "./pages/Home"
 import './App.css'
-import Header from "./components/Header";
-import Login from "./pages/Login";
-import Register from "./pages/Register";
+import Home from './pages/Home/Home'
+import Header from './components/Header/Header'
+import Login from './pages/Login/Login'
+import Register from './pages/Register/Register'
+import CreatePost from './pages/CreatePost/CreatePost'
 
 const App = ()=> {
-  // const [count, setCount] = useState(0)
 
   return (
     <>
@@ -16,6 +16,7 @@ const App = ()=> {
         <Route path="/" element={<Home/>}/>
         <Route path="/login" element={<Login/>}/>
         <Route path="/register" element={<Register/>}/>
+        <Route path="/create" element={<CreatePost/>}/>
       </Routes>
     </>
   )
