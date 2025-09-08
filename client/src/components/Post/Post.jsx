@@ -1,24 +1,24 @@
 import React from 'react'
 import './Post.css'
+import {format} from "date-fns";
 
-const Post = () => {
+const Post = ({title,summary,content,cover,createdAt,author}) => {
   return (
       <div className="post">
         <div className="image">
         <img
-          src="https://techcrunch.com/wp-content/uploads/2023/01/GettyImages-1240916667.jpg?resize=1200,800"
+          src={'http://localhost:4000/' + cover}
           alt=""
         />
         </div>
         <div className="texts">
-          <h2>Hello Everyone welcome to my blog website</h2>
+          <h2>{title}</h2>
           <p className="info">
-            <span className="author">Aditi Dash</span>
-            <time>2025-08-30 11:45</time>
+            <span className="author">{author?.username}</span>
+            <time>{format(new Date(createdAt),'MMM dd, yyyy HH:mm')}</time>
           </p>
           <p className="summary">
-            Taco Bell’s chief digital officer says the company is having an
-            “active conversation” about when to use and not to use AI.
+            {summary}
           </p>
         </div>
       </div>

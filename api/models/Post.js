@@ -6,6 +6,7 @@ const PostSchema= new Schema({
     summary: String,
     content: String,
     cover: String, // as the path to the image is a string
+    author :{type:Schema.Types.ObjectId, ref:'User'},
 },{
     // extra parans
     timestamps: true,

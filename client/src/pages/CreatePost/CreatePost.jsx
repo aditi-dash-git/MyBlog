@@ -14,6 +14,8 @@ const CreatePost = () => {
   //   console.log("Editor content:", content);
   // }, [content]);
 
+  const token=localStorage.getItem('token');
+
   async function createNewPost(e){
     const data =new FormData();
     data.set('title',title)
@@ -25,6 +27,9 @@ const CreatePost = () => {
     const response= await fetch('http://localhost:4000/post',{
       method: 'POST',
       body: data,
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
 
     })
     if(response.ok){

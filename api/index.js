@@ -7,6 +7,7 @@ const Post= require('./models/Post');
 const jwt=require('jsonwebtoken')
 const multer= require('multer');
 const fs= require('fs');
+const { error } = require('console');
 
 require('dotenv').config();
 
@@ -14,6 +15,7 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+app.use ('/uploads',express.static(__dirname + '/uploads'))
 
 const uploadMiddleware=multer({dest: 'uploads/'});
 
@@ -79,21 +81,49 @@ app.post('/login',async (req,res)=>{
 
 
 app.post('/post', uploadMiddleware.single('file'), async (req,res)=>{
+  try{
+
+    // get the token from the headers
+    const token=req.headers['authorization']?.split(' ')[1];
+    if(!token){
+      return res.status(401).json({error: "No token provided"});
+    }
+
+    // verify the token
+    const decoded=jwt.verify(token,process.env.JWT_SECRET || "defaultSecretKey");
+
+
+
+    const {originalname,path}= req.file;
+    const parts=originalname.split('.');
+    const ext=parts[parts.length -1];
+    const newPath=path+'.'+ext
   
-  const {originalname,path}= req.file;
-  const parts=originalname.split('.');
-  const ext=parts[parts.length -1];
-  const newPath=path+'.'+ext
-
-  fs.renameSync(path,newPath);
-
-  const {title,summary,content} = req.body;
-
-  const postDoc=await Post.create({title,summary,content,cover: newPath});
-  res.json({message: 'Post created successfully',postDoc});
+    fs.renameSync(path,newPath);
+  
+    const {title,summary,content} = req.body;
+  
+    const postDoc=await Post.create({title,summary,content,cover: newPath,author:decoded.id,});
+    res.json({message: 'Post created successfully',postDoc});
+  }
+  catch(err){
+    console.error("Post creation error:", err.message);
+    res.status(500).json({error: "Post creation failed!"});
+  }
+  
 
 
 })
+
+
+app.get('/post',async (req,res)=>{
+  const posts= await Post.find()
+  .populate('author', ['username'])
+  .sort({createdAt: -1})
+  .limit(30)
+  res.json(posts);
+})
+
 
 app.listen(4000, () => console.log("Server running on port 4000"));
 
